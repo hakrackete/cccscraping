@@ -4,8 +4,8 @@ After=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/cccscraping
-ExecStart=%h/cccscraping/.venv/bin/python %h/cccscraping/notify.py
+WorkingDirectory=/home/marvin/Documents/scripts/cccscraping
+ExecStart=/usr/bin/python3 /home/marvin/Documents/scripts/cccscraping/notify.py
 Restart=on-failure
 RestartSec=10
 Environment=PYTHONUNBUFFERED=1

@@ -28,6 +28,7 @@ def send_notification():
         headers={
             "Title": "Tickets available",
             "Click": URL,
+            "Priority": "4",
         },
         timeout=10,
     )
@@ -39,8 +40,11 @@ def main():
 
     while True:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        retry_after = 300
         try:
-            available, _ = check_tickets()
+            available, _, retry_after = check_tickets()
+            print(retry_after)
+            # available = True
             if available:
                 print(f"JETZT {URL} at {timestamp}")
                 if not previously_available:
@@ -52,11 +56,18 @@ def main():
                 print("❌ Keine Tickets verfügbar")
                 previously_available = False
         except requests.RequestException as error:
+            if error.response is not None and error.response.status_code == 429:
+                retry_after = error.response.headers.get("Retry-After")
             print(f"⚠️ Netzwerkfehler: {error}")
+            print(f"⚠️ Rate Limit! Warte {retry_after} Sekunden.")
         except RuntimeError as error:
             print(f"⚠️ Benachrichtigung fehlgeschlagen: {error}")
 
-        time.sleep(random.randint(0, CHECK_INTERVAL))
+        if retry_after:
+            time.sleep(retry_after)
+            print(f"sleep {retry_after} seconds")
+        else:
+            time.sleep(random.randint(0, CHECK_INTERVAL))
 
 
 if __name__ == "__main__":
