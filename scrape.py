@@ -18,7 +18,7 @@ def beep():
 def main():
     while True:
         try:
-            available, html = check_tickets()
+            available, html, _  = check_tickets()
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             if available:
                 print(f"JETZT {URL} at {timestamp}")
